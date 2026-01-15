@@ -1,0 +1,90 @@
+create database pro2 ;
+use pro2 ;
+create table customer(
+customer_id int primary key,
+customer_name varchar(20),
+city varchar (20),
+Account_type varchar(30),
+balance float,
+join_date date);
+
+create table transactions(
+transaction_id int primary key,
+customer_id int ,
+transaction_date date,
+transaction_type varchar(20),
+amount float ,
+status varchar(20),
+foreign key(customer_id)references customer(customer_id));
+
+--- data cleaning
+select * from customer 
+where customer_id is null or customer_name is null or city is null or Account_type is null or balance is null
+or join_date is null ;
+
+delete from customer where customer_id is null or customer_name is null or city is null or Account_type is null or balance is null
+or join_date is null ;
+
+select * from transactions where transaction_id is null or customer_id is null or transaction_date is null or transaction_type is null 
+or amount is null or status is null ;
+
+
+delete from transactions where transaction_id is null or customer_id is null or transaction_date is null or transaction_type is null 
+or amount is null or status is null ;
+
+--- write an sql query to know what are the acount type is there
+select distinct account_type from customer ;
+
+--- total money moved
+select sum(amount) as Total_transaction_value from transactions ;
+
+--- show cuatomr-wise transaction values?
+select c.customer_name,sum(t.amount)as total_amount
+from customer c
+join transactions t
+on c.customer_id = t.customer_id
+group by c.customer_name ;
+
+--- write an sql query to list customers and their spending showing only those with total spending over 100,0000
+select c.customer_name,sum(t.amount) as total_spend
+from customer c 
+join transactions t
+on c.customer_id = t.transaction_id
+group by c.customer_name 
+having sum(t.amount) >100000 ;
+
+-- write sql query where transaction failed by customer?
+select transaction_type,count(*) from transactions
+where status='failed'
+group by transaction_type ;
+
+--- write sql query to know the success rate of transaction
+select(count(case when status ='success'then 1 end)*100.0/nullif(count(*) ,0))as success_rate from transactions ;
+
+
+--- inactive customer
+select customer_name from customer where customer_id not in(select distinct customer_id from transactions);
+
+ --- write sql query to show  which city customer sends the most money?
+ select c.city ,sum(t.amount) as total_amount 
+ from customer c
+ join transactions t
+ on c.customer_id =t.customer_id
+ group by c.city
+ order by total_amount desc ;
+ 
+ --- write sql query show which customer made transactions but still has low balance
+ select customer_name,balance from customer where balance <50000 ;
+ 
+ -- write sql query to know the customer who use upi for transactions
+ select distinct customer_name
+ from customer c
+ join transactions t 
+ on c.customer_id = t.customer_id
+ where t.transaction_type='upi';
+
+--- which transaction_type used the most
+select transaction_type,count(*) as Total_transaction from transactions
+group by transaction_type
+order by Total_transaction ;
+ 
